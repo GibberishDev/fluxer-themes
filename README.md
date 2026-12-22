@@ -10,12 +10,12 @@ Currently done:
 - [x] Titlebar
 - [x] Guild Navbar
 - [x] User Area
-- [ ] Guild Channel list
-- [ ] Guild Member list
-- [ ] Channel Chat
-- [ ] Voice Call
+- [x] Guild Channel list
+- [x] Guild Member list
+- [x] Channel Chat
+- [x] Voice Call
 - [ ] Settings
 - [ ] Profile cards
-- [ ] Direct mesages
-- [ ] Friends list
+- [x] Direct mesages
+- [x] Friends list
 - [ ] Misc (popups, temporary elements like upload progress or similar)

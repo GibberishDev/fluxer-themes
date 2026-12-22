@@ -21,38 +21,49 @@ Attribution: inspired by system24 betterdiscor/vencord theme
 /* To customize the theme please use fluxer built in color pickers and/or copy variables from this :root into quick css section and edit them there*/
 :root {
   /* Pins Direct Messages button to the top of guilds list */
-  --toggle-pin-dms-to-top: 1; /* default: 1 */
-	
+  --toggle-pin-dms-to-top: 1;
+  /* default: 1 */
+
   /* Pins Favorite Channels button to the top of guilds list. Does nothing if FC button is disabled */
-  --toggle-pin-favorites-to-top: 1; /* default: 1 */
-	
+  --toggle-pin-favorites-to-top: 1;
+  /* default: 1 */
+
   /* Determines thickness of borders around sections */
-  --cvar-border-width: 2px; /* default: 2px */
-	
+  --cvar-border-width: 2px;
+  /* default: 2px */
+
   /* Determines gap between sections */
-  --cvar-section-gap: 2px; /* default: 2px */
-	
+  --cvar-section-gap: 2px;
+  /* default: 2px */
+
   /* Determines behavior of section borders
    * 0 - does not change color, uses default color
    * 1 - when section hovered uses hover color
    * 2 - does not change color, uses hover color
    */
-  --cvar-border-color-mode: 1; /* default: 1 */
-	
+  --cvar-border-color-mode: 1;
+  /* default: 1 */
+
   /* Color of the section and element borders */
-  --cvar-border-color: var(--background-header-primary-hover); /* default: var(--background-header-primary-hover) */
-	
+  --cvar-border-color: var(--background-header-primary-hover);
+  /* default: var(--background-header-primary-hover) */
+
   /* Color of the section and element borders when hovered/active */
-  --cvar-border-hover-color: var(--accent-primary); /* default: var(--accent-primary) */
-	
+  --cvar-border-hover-color: var(--accent-primary);
+  /* default: var(--accent-primary) */
+
   /* If set to 1 disables rendering of the app when window looses focus
    * Experimental and Jank by nature. may break app functionality in rare edge cases.
    * May be useless in case your DE does that already or provide very marginal benefits on mid+ hardware
    */
-  --disable-render-on-lost-focus: 0; /* default: 0 */
-	
+  --disable-render-on-lost-focus: 0;
+  /* default: 0 */
+
   /* Custom animation duration. in most cases controls border color transition speed*/
-  --cvar-transition-duration: 450ms; /* default: 150ms */
+  --cvar-transition-duration: 150ms;
+  /* default: 150ms */
+
+  --cvar-custom-background-filter: blur(var(--cvar-custom-background-blur-strength)) brightness(var(--cvar-custom-background-brightness));
 }
 
 /* #region Math and Variables */
@@ -61,6 +72,26 @@ Attribution: inspired by system24 betterdiscor/vencord theme
 This section of code is for calculating variables.
 If you don't know css this region is probably not what you are looking for.
 */
+
+@property --cvar-custom-background {
+  syntax: '<image>';
+  inherits: true;
+  initial-value: none;
+}
+@property --cvar-custom-background-blur-strength {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 5px;
+}
+@property --cvar-custom-background-brightness {
+  syntax: '<percent>';
+  inherits: true;
+  initial-value: .25;
+}
+
+
+
+
 
 html:not(.window-focused) body>* {
   display: if(style(--disable-render-on-lost-focus: 1): none; else: block; );
@@ -102,15 +133,23 @@ html:not(.window-focused) body::after {
   initial-value: 2px;
 }
 
+@property --cvar-section-gap {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 2px;
+}
+
 
 @property --cvar-fav-disabled {
   syntax: "<integer>";
   inherits: true;
   initial-value: 0;
 }
+
 [data-flx="app.guilds-layout.guild-list.guild-list-scroller-wrapper"]:not(:has([data-flx="app.sidebar-nav.favorites-button.fluxer-button.select"])) {
   --cvar-fav-disabled: 1;
 }
+
 /*
 0 - dms and fav not pinned
 1 - dms pinned, fav not
@@ -123,43 +162,31 @@ html:not(.window-focused) body::after {
   inherits: true;
   initial-value: 0;
 }
+
 [data-flx="app.guilds-layout.guild-list.guild-list-scroller-wrapper"] {
-  --cvar-guild-list-pinned-buttons-state: if(
-    style((--toggle-pin-dms-to-top: 1) and (--cvar-fav-disabled: 1)): 4;
-    style((--toggle-pin-dms-to-top: 0) and (--toggle-pin-favorites-to-top: 1) and (--cvar-fav-disabled: 0)): 3;
-    style((--toggle-pin-dms-to-top: 1) and (--toggle-pin-favorites-to-top: 1) and (--cvar-fav-disabled: 0)): 2;
-    style((--toggle-pin-dms-to-top: 1) and (--toggle-pin-favorites-to-top: 0) and (--cvar-fav-disabled: 0)): 1;
-    else: 0; /*default*/
-  )
+  --cvar-guild-list-pinned-buttons-state: if(style((--toggle-pin-dms-to-top: 1) and (--cvar-fav-disabled: 1)): 4;
+      style((--toggle-pin-dms-to-top: 0) and (--toggle-pin-favorites-to-top: 1) and (--cvar-fav-disabled: 0)): 3;
+      style((--toggle-pin-dms-to-top: 1) and (--toggle-pin-favorites-to-top: 1) and (--cvar-fav-disabled: 0)): 2;
+      style((--toggle-pin-dms-to-top: 1) and (--toggle-pin-favorites-to-top: 0) and (--cvar-fav-disabled: 0)): 1;
+      else: 0;
+      /*default*/
+    )
 }
+
 @property --cvar-guild-list-margin-top {
   syntax: "<length>";
   inherits: true;
   initial-value: 0px;
 }
+
 [data-flx="app.guilds-layout.guild-list.guild-list-scroller-wrapper"] {
-  --cvar-guild-list-margin-top: if(
-    style(
-      (--cvar-guild-list-pinned-buttons-state: 1) or
-      (--cvar-guild-list-pinned-buttons-state: 3)
-    ): calc(
-      var(--cvar-border-width) * 2 + var(--cvar-section-gap) +
-      var(--guild-list-item-box-size) +
-      var(--cvar-border-width) + 
-      var(--guild-list-item-gap) - 2px + var(--guild-list-item-gap));
-    style(--cvar-guild-list-pinned-buttons-state: 2): calc(
-      var(--cvar-border-width) * 2 + var(--cvar-section-gap) +
-      var(--guild-list-item-box-size) * 2 +
-      var(--cvar-border-width) + 
-      var(--guild-list-item-gap) * 2);
-    style(--cvar-guild-list-pinned-buttons-state: 4): calc(
-      var(--cvar-border-width) * 2 + var(--cvar-section-gap) +
-      var(--guild-list-item-box-size) +
-      var(--cvar-border-width) + 
-      var(--guild-list-item-gap) - 2px);
-    else: calc(var(--cvar-border-width) * 2 + var(--cvar-section-gap));
-  );
+  --cvar-guild-list-margin-top: if(style((--cvar-guild-list-pinned-buttons-state: 1) or (--cvar-guild-list-pinned-buttons-state: 3)): calc(var(--guild-list-item-box-size) + var(--cvar-border-width) + var(--guild-list-item-gap) - 2px + var(--guild-list-item-gap));
+      style(--cvar-guild-list-pinned-buttons-state: 2): calc(var(--guild-list-item-box-size) * 2 + var(--cvar-border-width) + var(--guild-list-item-gap) * 2);
+      style(--cvar-guild-list-pinned-buttons-state: 4): calc(var(--guild-list-item-box-size) + var(--cvar-border-width) + var(--guild-list-item-gap) - 2px);
+      else: calc(var(--cvar-border-width) * 2 + var(--cvar-section-gap));
+    );
 }
+
 :root {
   /*global math. dont touch*/
   --offset-pinned-buttons-guilds: if(style((--toggle-pin-dms-to-top: 1) and (--toggle-pin-favorites-to-top: 1)): 2;
@@ -184,24 +211,26 @@ html:not(.window-focused) body::after {
   inherits: true;
   initial-value: var(--background-header-primary-hover);
 }
+
 @property --cvar-border-hover-color-calc {
   syntax: "<color>";
   inherits: true;
   initial-value: var(--accent-primary);
 }
+
 :root {
-  --cvar-border-color-calc: if(
-    style(--cvar-border-color-mode:2):var(--cvar-border-hover-color);
-    else:var(--cvar-border-color);
-  );
-  --cvar-border-hover-color-calc: if(
-    style(--cvar-border-color-mode:0):var(--cvar-border-color);
-    else:var(--cvar-border-hover-color);
-  );
+  --cvar-border-color-calc: if(style(--cvar-border-color-mode:2):var(--cvar-border-hover-color);
+      else:var(--cvar-border-color);
+    );
+  --cvar-border-hover-color-calc: if(style(--cvar-border-color-mode:0):var(--cvar-border-color);
+      else:var(--cvar-border-hover-color);
+    );
 }
+
 /* Assorted bs */
 :root {
   --layout-guild-list-width: calc(4.5rem + var(--cvar-border-width) * 2);
+  --cvar-custom-background: none;
 }
 
 /* #endregion  Math and Variables */
@@ -213,6 +242,7 @@ html:not(.window-focused) body::after {
   gap: 0;
   top: var(--cvar-border-width);
 }
+
 [data-flx="app.native-titlebar.left"] {
   border: var(--cvar-border-width) solid var(--cvar-border-color-calc);
   border-right: none;
@@ -222,12 +252,14 @@ html:not(.window-focused) body::after {
   box-sizing: content-box;
   opacity: 1;
 }
+
 [data-flx="app.native-titlebar.spacer"] {
   border: var(--cvar-border-width) solid var(--cvar-border-color-calc);
   box-sizing: content-box;
   border-left: none;
   height: 100%;
 }
+
 [data-flx="app.native-titlebar.control-button.minimize"],
 [data-flx="app.native-titlebar.control-button.toggle-maximize"],
 [data-flx="app.native-titlebar.control-button.close"] {
@@ -238,36 +270,61 @@ html:not(.window-focused) body::after {
   transition-duration: var(--cvar-transition-duration);
   translate: 0 calc(-1 * var(--cvar-border-width));
 }
+
 [data-flx="app.native-titlebar.control-button.minimize"]:hover,
 [data-flx="app.native-titlebar.control-button.toggle-maximize"]:hover {
   color: var(--cvar-border-hover-color-calc);
-  background: if(
-    style(--cvar-border-color-mode: 1): none;
-    else: var(--background-modifier-hover);
-  );
+  background: if(style(--cvar-border-color-mode: 1): none;
+      else: var(--background-modifier-hover);
+    );
   border-color: var(--cvar-border-hover-color-calc);
 }
+
 [data-flx="app.native-titlebar.control-button.close"]:hover {
-  color: if(
-    style(--cvar-border-color-mode: 1): var(--control-button-danger-text);
-    else: inherit;
-  );
-  background: if(
-    style(--cvar-border-color-mode: 1): rgba(from var(--control-button-danger-text) r g b / 0.25);
-    else: var(--control-button-danger-text);
-  );
+  color: if(style(--cvar-border-color-mode: 1): var(--control-button-danger-text);
+      else: inherit;
+    );
+  background: if(style(--cvar-border-color-mode: 1): rgba(from var(--control-button-danger-text) r g b / 0.25);
+      else: var(--control-button-danger-text);
+    );
   border-color: var(--control-button-danger-text);
 }
 
 /* #endregion titlebar */
 
-/* #region main layout */
+/* #region main-layout */
 
 [data-flx="app.guilds-layout.guilds-layout"] {
   column-gap: var(--cvar-section-gap);
+  padding-top: calc(var(--cvar-border-width) * 2 + var(--cvar-section-gap) + var(--native-titlebar-height)) !important;
+}
+[data-flx="app.favorites-layout.guild-layout-content--2"] {
+  column-gap: var(--cvar-section-gap);
 }
 
-/* #endregion main layout */
+[data-flx="app.native-drag-region.native-drag-region-inner.native-drag-region"]:has([data-flx="app.nagbar-content.message"]) {
+  background: var(--background-secondary-lighter) !important;
+  border: var(--cvar-border-width) solid var(--nagbar-background-color);
+}
+
+[data-flx="app.outline-frame.clip"] {
+  row-gap: var(--cvar-section-gap);
+}
+
+[data-flx="channel.direct-message.dm-layout.dm-layout-container"] {
+  column-gap: var(--cvar-section-gap);
+}
+
+[data-flx="ui.scroller.scroller-track.presentation.thumb-pointer-down"] {
+  border-radius: 0px !important;
+  cursor: ns-resize !important;
+}
+
+[style*="skeleton"] {
+  border-radius: 0px;
+}
+
+/* #endregion main-layout */
 
 /* #region guilds list */
 
@@ -278,13 +335,12 @@ html:not(.window-focused) body::after {
   border: var(--cvar-border-width) solid var(--cvar-border-color-calc);
   margin-top: var(--cvar-guild-list-margin-top);
   /* TODO: Edit height to account for user area borders*/
-  height: calc(100dvh - var(--cvar-guild-list-margin-top) - var(--layout-user-area-overlay-height,var(--layout-user-area-reserved-height,0px)) - var(--native-titlebar-height) - var(--cvar-border-width)) !important; 
+  height: calc(100dvh - var(--cvar-guild-list-margin-top) - var(--layout-user-area-overlay-height, var(--layout-user-area-reserved-height, 0px)) - var(--native-titlebar-height) - var(--cvar-section-gap) * 2 - var(--cvar-border-width) * 2) !important;
   transition-duration: var(--cvar-transition-duration);
   transition-property: border-color;
-  border-top: if(
-    style(not (--cvar-guild-list-pinned-buttons-state: 0)): none;
-    else: var(--cvar-border-width) solid var(--cvar-border-color-calc);
-  );
+  border-top: if(style(not (--cvar-guild-list-pinned-buttons-state: 0)): none;
+      else: var(--cvar-border-width) solid var(--cvar-border-color-calc);
+    );
 }
 
 [data-flx="app.guilds-layout.guild-list.guild-list-scroller-wrapper"]:hover,
@@ -292,20 +348,19 @@ html:not(.window-focused) body::after {
 [data-flx="app.guilds-layout.guild-list.guild-list-scroller-wrapper"]:hover [data-flx="app.guilds-layout.render-guild-navigation-list-item.listitem"]:has([data-flx="app.sidebar-nav.favorites-button.fluxer-button.select"]) {
   border-color: var(--cvar-border-hover-color-calc);
 }
+
 /* #endregion wrapper */
 
 [data-flx="app.guilds-layout.guild-list.guild-list-scroll-container"] {
   /* allows for elements to exist outside container bbox. needed for pinned buttons to render*/
-  clip-path: if(
-    style(not (--cvar-guild-list-pinned-buttons-state:0)): none;
-    else:inset(0);
-  );
+  clip-path: if(style(not (--cvar-guild-list-pinned-buttons-state:0)): none;
+      else:inset(0);
+    );
 }
 
 [data-flx="app.guilds-layout.guild-list.guild-list-content"] {
   padding-bottom: var(--spacing-1);
 }
-
 [data-flx="app.sidebar-nav.guild-folder-item.render-collapsed-folder-indicator.flx-app-guild-folder-indicator"] span,
 [data-flx="app.sidebar-nav.fluxer-button.guild-indicator"] span,
 [data-flx="app.sidebar-nav.favorites-button.guild-indicator"] span,
@@ -316,69 +371,56 @@ html:not(.window-focused) body::after {
 }
 
 [data-flx="app.guilds-layout.render-guild-navigation-list-item.listitem"]:has(>[data-flx="app.sidebar-nav.fluxer-button.fluxer-button.select"]) {
-  position: if(
-    style(--toggle-pin-dms-to-top: 1): fixed;
-    else: inherit;
-  );
+  position: if(style(--toggle-pin-dms-to-top: 1): fixed;
+      else: inherit;
+    );
   z-index: 1;
-  max-width: if(
-    style(--toggle-pin-dms-to-top: 1): calc(var(--layout-guild-list-width));
-    else: unset;
-  );
-  top: if(
-    style(--toggle-pin-dms-to-top: 1): calc(var(--native-titlebar-height) + var(--cvar-border-width) * 2 + var(--cvar-section-gap));
-    else: unset;
-  );
-  translate: if(
-    style(--toggle-pin-dms-to-top: 1): calc(var(--cvar-border-width) * -1) 0;
-    else:unset;
-  );
-  border: if(
-    style(--toggle-pin-dms-to-top: 1): var(--cvar-border-width) solid var(--cvar-border-color-calc);
-    else: none;
-  );
+  max-width: if(style(--toggle-pin-dms-to-top: 1): calc(var(--layout-guild-list-width));
+      else: unset;
+    );
+  top: if(style(--toggle-pin-dms-to-top: 1): calc(var(--native-titlebar-height) + var(--cvar-border-width) * 2 + var(--cvar-section-gap));
+      else: unset;
+    );
+  translate: if(style(--toggle-pin-dms-to-top: 1): calc(var(--cvar-border-width) * -1) 0;
+      else:unset;
+    );
+  border: if(style(--toggle-pin-dms-to-top: 1): var(--cvar-border-width) solid var(--cvar-border-color-calc);
+      else: none;
+    );
   padding-top: var(--spacing-1);
-  padding-bottom: if(
-    style(--cvar-guild-list-pinned-buttons-state:4): 0px;
-    else: var(--guild-list-item-gap);
-  ) !important;
+  padding-bottom: if(style(--cvar-guild-list-pinned-buttons-state:4): 0px;
+      else: var(--guild-list-item-gap);
+    ) !important;
   border-bottom: none;
   box-sizing: border-box;
   background: var(--background-secondary);
   transition: border-color var(--cvar-transition-duration);
 }
 
-[data-flx="app.guilds-layout.render-guild-navigation-list-item.listitem"]:has([data-flx="app.sidebar-nav.favorites-button.fluxer-button.select"]) {
-  position: if(
-    style(--toggle-pin-favorites-to-top: 1): fixed;
-    else: inherit;
-  );
-  max-width: if(
-    style(--toggle-pin-favorites-to-top: 1): calc(var(--layout-guild-list-width));
-    else: unset;
-  );
-  top: if(
-    style(--cvar-guild-list-pinned-buttons-state:2): calc(var(--native-titlebar-height) + var(--cvar-border-width) * 2 + var(--cvar-section-gap) + var(--guild-list-item-box-size) + var(--guild-list-item-gap) + var(--cvar-border-width));
-    style(--cvar-guild-list-pinned-buttons-state:3): calc(var(--native-titlebar-height) + var(--cvar-border-width) * 2 + var(--cvar-section-gap));
-    else: unset;
-  );
-  translate: if(
-    style(--toggle-pin-favorites-to-top: 1): calc(var(--cvar-border-width) * -1) 0;
-    else:unset;
-  );
-  border: if(
-    style(--toggle-pin-favorites-to-top: 1): var(--cvar-border-width) solid var(--cvar-border-color-calc);
-    else: none;
-  );
-  border-top: if(
-    style((--toggle-pin-dms-to-top: 1) and (--toggle-pin-favorites-to-top: 1)): none;
-    style(--toggle-pin-favorites-to-top: 0): none;
-    else: var(--cvar-border-width) solid var(--cvar-border-color-calc);
-  );
-  padding-top: if(
-    style(--cvar-guild-list-pinned-buttons-state:3):var(--guild-list-item-gap);
-    else: 0px;
-  );
+[data-flx="app.guilds-layout.render-guild-navigation-list-item.listitem"]:has(>[data-flx="app.sidebar-nav.favorites-button.fluxer-button.select"]) {
+  position: if(style(--toggle-pin-favorites-to-top: 1): fixed;
+      else: inherit;
+    );
+  max-width: if(style(--toggle-pin-favorites-to-top: 1): calc(var(--layout-guild-list-width));
+      else: unset;
+    );
+  top: if(style(--cvar-guild-list-pinned-buttons-state:2): calc(var(--native-titlebar-height) + var(--cvar-border-width) * 2 + var(--cvar-section-gap) + var(--guild-list-item-box-size) + var(--guild-list-item-gap) + var(--cvar-border-width));
+      style(--cvar-guild-list-pinned-buttons-state:3): calc(var(--native-titlebar-height) + var(--cvar-border-width) * 2 + var(--cvar-section-gap));
+      else: unset;
+    );
+  translate: if(style(--toggle-pin-favorites-to-top: 1): calc(var(--cvar-border-width) * -1) 0;
+      else:unset;
+    );
+  border: if(style(--toggle-pin-favorites-to-top: 1): var(--cvar-border-width) solid var(--cvar-border-color-calc);
+      else: none;
+    );
+  border-top: if(style((--toggle-pin-dms-to-top: 1) and (--toggle-pin-favorites-to-top: 1)): none;
+      style(--toggle-pin-favorites-to-top: 0): none;
+      else: var(--cvar-border-width) solid var(--cvar-border-color-calc);
+    );
+  padding-top: if(style(--cvar-guild-list-pinned-buttons-state:3):var(--guild-list-item-gap);
+      else: 0px;
+    );
   z-index: 1;
   border-bottom: none;
   box-sizing: border-box;
@@ -390,17 +432,24 @@ html:not(.window-focused) body::after {
 [data-flx="app.guilds-layout.guild-list.guild-list-scroller-wrapper"]:not( :has([data-flx="app.guild-list-dm-animation.dm-list-row"])) [data-flx="app.guilds-layout.guild-list-divider.guild-divider-slot"] {
   grid-template-rows: 0px 2px 4px;
 }
+
 @keyframes --scroll-shadow-animation {
-  0%,5% {
+
+  0%,
+  5% {
     height: 0px;
   }
-  10%, 100% {
+
+  10%,
+  100% {
     height: 16px;
   }
 }
+
 [data-flx="app.guilds-layout.guild-list.guild-list-scroll-container"] {
   scroll-timeline: --scroll-shadow-animation-timeline y;
 }
+
 [data-flx="app.guilds-layout.guild-list.guild-list-content"]::after {
   animation-timeline: --scroll-shadow-animation-timeline;
   width: calc(var(--layout-guild-list-width) - var(--cvar-border-width) * 2);
@@ -417,9 +466,13 @@ html:not(.window-focused) body::after {
 [data-flx="app.floating-unread-indicators.floating-unread-pill.indicator.click.button--2"] {
   border-radius: 0px;
   background: var(--background-secondary);
-  border: 2px solid var(--status-danger);
-  color: var(--status-danger);
   text-transform: uppercase;
+  border: 2px solid #484b51;
+}
+
+[data-flx="app.floating-unread-indicators.floating-unread-pill.indicator.click.button--2"][class*="_indicatorMention_"] {
+  color: var(--status-danger);
+  border: 2px solid var(--status-danger);
 }
 
 [data-flx="app.floating-unread-indicators.render-visible-edge.slot"][class*="slotTop"] {
@@ -431,12 +484,14 @@ html:not(.window-focused) body::after {
   bottom: var(--spacing-1);
 }
 
+[data-flx="app.group-dm-avatar.default-icon-container"],
 [data-flx="app.sidebar-nav.guild-list-item-presentation.guild-icon"] {
   border-radius: 0px !important;
   scale: 0.9;
   transition: scale var(--cvar-transition-duration) ease-in-out;
 }
 
+[data-flx="app.group-dm-avatar.default-icon-container"]:hover,
 [aria-label*="selected"]:has([data-flx="app.sidebar-nav.guild-list-item-presentation.guild-icon"]) [data-flx="app.sidebar-nav.guild-list-item-presentation.guild-icon"],
 [data-flx="app.sidebar-nav.guild-list-item-presentation.guild-icon"]:hover {
   scale: 1;
@@ -554,13 +609,14 @@ flx-app-guild-folder-item-toggle [data-flx="app.sidebar-nav.guild-folder-item.re
 
 [data-flx="app.guilds-layout.user-area-wrapper"] {
   padding: 0;
-  width: calc(var(--layout-guild-list-width) + var(--layout-sidebar-width) - 2px);
+  width: calc(var(--layout-guild-list-width) + var(--layout-sidebar-width) + var(--cvar-section-gap));
 }
 
 [data-flx="app.user-area.user-area-inner.section"] {
   border-radius: 0px;
-  border: 2px solid var(--cvar-border-color-calc);
+  border: var(--cvar-border-width) solid var(--cvar-border-color-calc);
   transition: border-color var(--cvar-transition-duration) ease-in-out;
+  box-sizing: content-box;
 }
 
 [data-flx="app.user-area.user-area-inner.section"]:hover [data-flx="app.user-area.user-area-inner.voice-connection-wrapper"],
@@ -702,6 +758,11 @@ flx-app-guild-folder-item-toggle [data-flx="app.sidebar-nav.guild-folder-item.re
   display: none;
 }
 
+[data-flx="app.favorites-channel-list-content.favorite-channel-item.div--5"],
+[data-flx="guild.guild-icon.container"] {
+  border-radius: 0px;
+}
+
 [data-flx="app.guilds-layout.content-container"],
 [data-flx="app.outline-frame.bounds"],
 [data-flx="app.outline-frame.frame"] {
@@ -710,16 +771,36 @@ flx-app-guild-folder-item-toggle [data-flx="app.sidebar-nav.guild-folder-item.re
   --outline-radius: 0px !important;
 }
 
-[data-flx="app.guild-sidebar.guild-navbar"] {
-  border: 2px solid var(--cvar-border-color-calc);
+[data-flx="channel.direct-message.dm-layout.dm-list-column--2"] {
+  border: var(--cvar-border-width) solid var(--cvar-border-color-calc);
   outline: none;
-  box-sizing: border-box;
-  margin-top: 2px;
+  box-sizing: content-box;
   border-start-start-radius: 0px !important;
   border-radius: 0px;
-  width: calc(var(--layout-sidebar-width) - 4px);
-  height: calc(100% - var(--layout-user-area-overlay-height) - var(--user-area-box-inset-block-end) + 3px);
+  width: calc(var(--layout-sidebar-width) - var(--cvar-border-width) * 2);
+  height: calc(100% - var(--layout-user-area-overlay-height) - var(--cvar-border-width) * 2 - var(--cvar-section-gap));
   transition: border-color var(--cvar-transition-duration) ease-in-out;
+  --scroller-track-block-end-inset: 0px;
+}
+
+[data-flx="app.scroll-indicator-overlay.indicator-slot"][class*="_indicatorSlotBottom_"] {
+  bottom: .5rem;
+}
+
+[data-flx="app.guild-sidebar.guild-navbar"] {
+  border: var(--cvar-border-width) solid var(--cvar-border-color-calc);
+  box-sizing: content-box;
+  outline: none;
+  border-start-start-radius: 0px !important;
+  border-radius: 0px;
+  width: calc(var(--layout-sidebar-width) - var(--cvar-border-width) * 2);
+  transition: border-color var(--cvar-transition-duration) ease-in-out;
+  height: calc(100% - var(--layout-user-area-overlay-height) - var(--cvar-border-width) * 2 - var(--cvar-section-gap));
+  --scroller-track-block-end-inset: 0px;
+}
+
+[data-flx="channel.direct-message.dm-list.dm-list-container"] {
+  width: 100%
 }
 
 [data-flx="app.guild-sidebar.guild-navbar"]:hover {
@@ -736,14 +817,26 @@ flx-app-guild-folder-item-toggle [data-flx="app.sidebar-nav.guild-folder-item.re
 
 [data-flx="app.sidebar-resize-handle"] {
   height: 100%;
+  width: max(3px, calc(var(--cvar-border-width) * 2 + var(--cvar-section-gap)));
+  z-index: 1000000;
+  left: calc(var(--layout-sidebar-width) - var(--cvar-border-width));
+  transform: none;
 }
-
 [data-flx="app.sidebar-resize-handle.indicator"] {
   border-radius: 0px;
-  background-color: transparent;
-  width: 6px;
-  border-left: 2px solid var(--cvar-border-hover-color-calc);
-  border-right: 2px solid var(--cvar-border-hover-color-calc);
+  width: max(1px, calc(var(--cvar-border-width) * 2 + var(--cvar-section-gap)));
+  border-right: var(--cvar-border-width) solid transparent;
+  border-left: var(--cvar-border-width) solid transparent;
+  transition: border-color var(--cvar-transition-duration) ease-in-out;
+  left: 0px;
+  opacity: 1 !important;
+  background: none;
+  transform: none !important;
+}
+
+[data-flx="app.sidebar-resize-handle"]:hover [data-flx="app.sidebar-resize-handle.indicator"],
+[data-flx="app.sidebar-resize-handle"]:active [data-flx="app.sidebar-resize-handle.indicator"] {
+  border-color: var(--cvar-border-hover-color);
 }
 
 [data-flx="app.generic-channel-item.long-pressable.click"],
@@ -753,7 +846,10 @@ flx-app-guild-folder-item-toggle [data-flx="app.sidebar-nav.guild-folder-item.re
 }
 
 [data-flx="app.generic-channel-item.long-pressable.click"][class*="Selected"] {
-  background-color: var(--background-header-primary-hover);
+  background-color: if(
+    style(not (--cvar-custom-background: none)): rgba(from var(--background-header-primary-hover) r g b / .15);
+    else: var(--background-header-primary-hover);
+  );
 }
 
 [data-flx="app.generic-channel-item.long-pressable.click"]:hover {
@@ -779,29 +875,382 @@ flx-app-guild-folder-item-toggle [data-flx="app.sidebar-nav.guild-folder-item.re
   content: "┗";
 }
 
-/* #endregion channel list */
-
-/* #region main chat frame */
-
-[data-flx="channel.channel-view.channel-view-scaffold.content-grid"]::before {
-  content: '';
-  background: var(--messages-background);
-  background-size: 100dvw 100dvh;
-  height: 100dvh;
-  width: 100dvw;
-  position: fixed;
-  top: 0px;
-  right: 0px;
-  filter: blur(5px);
-  background-position: 100dvw;
+[data-flx="app.scroll-indicator-overlay.floating-scroll-indicator.indicator.click.button"] {
+  border-radius: 0px;
+  background: var(--background-secondary-lighter);
+  border: 2px solid var(--cvar-border-color-calc);
+  transition: border-color var(--cvar-transition-duration), transform var(--cvar-transition-duration);
 }
 
-[data-flx="channel.channel-chat-layout.container"],
-[data-flx="channel.channel-view.channel-view-scaffold.content-grid"] {
+[data-flx="app.scroll-indicator-overlay.floating-scroll-indicator.indicator.click.button"]:hover {
+  border-color: var(--cvar-border-hover-color-calc);
+}
+[data-flx="channel.channel-view.channel-view-scaffold.div"] {
+  z-index: 2;
+}
+[data-flx="voice.compact-voice-call-view.compact-voice-call-placeholder-view.resize-handle.resize-key-down"],
+[data-flx="voice.compact-voice-call-view.compact-voice-call-view-inner.resize-handle.resize-key-down"] {
+  height: calc(var(--cvar-border-width) * 2 + var(--cvar-section-gap) + .5rem);
+  padding-top: .25rem;
+  padding-bottom: .25rem;
+  top: calc(0px + var(--native-titlebar-height) + var(--cvar-border-width) * 4 + var(--cvar-section-gap) + var(--compact-call-height) + var(--layout-header-height) - .25rem - 1px); /*no idea where that 1px comes from. prob some bs outline barely visible*/
+  left: calc(var(--layout-sidebar-width) + var(--layout-guild-list-width) + var(--cvar-section-gap) * 2);
+  width: calc(100dvw - calc(var(--layout-sidebar-width) + var(--layout-guild-list-width) + var(--cvar-section-gap) * 2));
+  position: fixed;
+}
+[data-flx="voice.compact-voice-call-view.compact-voice-call-placeholder-view.resize-handle.resize-key-down"] [data-flx="voice.compact-voice-call-view.compact-voice-call-placeholder-view.resize-pill"],
+[data-flx="voice.compact-voice-call-view.compact-voice-call-view-inner.resize-handle.resize-key-down"] [data-flx="voice.compact-voice-call-view.compact-voice-call-view-inner.resize-pill"] {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+[data-flx="voice.compact-voice-call-view.compact-voice-call-placeholder-view.resize-handle.resize-key-down"]:active [data-flx="voice.compact-voice-call-view.compact-voice-call-placeholder-view.resize-pill"],
+[data-flx="voice.compact-voice-call-view.compact-voice-call-placeholder-view.resize-handle.resize-key-down"]:hover [data-flx="voice.compact-voice-call-view.compact-voice-call-placeholder-view.resize-pill"],
+[data-flx="voice.compact-voice-call-view.compact-voice-call-view-inner.resize-handle.resize-key-down"]:active [data-flx="voice.compact-voice-call-view.compact-voice-call-view-inner.resize-pill"],
+[data-flx="voice.compact-voice-call-view.compact-voice-call-view-inner.resize-handle.resize-key-down"]:hover [data-flx="voice.compact-voice-call-view.compact-voice-call-view-inner.resize-pill"] {
+  border-top: var(--cvar-border-width) solid var(--cvar-border-hover-color);
+  border-bottom: var(--cvar-border-width) solid var(--cvar-border-hover-color);
+}
+/* #endregion channel list */
+
+/* #region main-chat-frame */
+
+[data-flx="app.guild-layout.guild-layout-content--6"] {
+  column-gap: var(--cvar-section-gap);
+}
+
+[data-flx="channel.channel-view.channel-view-scaffold.channel-grid"] {
+  row-gap: var(--cvar-section-gap);
+}
+
+[data-flx="channel.channel-view.channel-view-scaffold.div"] {
+  border: var(--cvar-border-width) solid var(--cvar-border-color-calc);
+  box-sizing: content-box;
+  overflow: hidden;
+  transition: border-color var(--cvar-transition-duration);
+}
+
+[data-flx="channel.message-search-bar.message-search-bar.input-container"] {
+  border-radius: 0px;
+}
+
+[data-flx="channel.channel-view.channel-view-scaffold.member-list-divider"] {
+  display: none;
+}
+
+[data-flx="channel.member-list-container.member-list-container"] {
+  border: var(--cvar-border-width) solid var(--cvar-border-color-calc);
+  box-sizing: content-box;
+  transition: border-color var(--cvar-transition-duration);
+  margin-left: var(--cvar-section-gap);
+}
+
+[data-flx="channel.channel-chat-layout.container"] {
+  row-gap: var(--cvar-section-gap);
+}
+
+[data-flx="channel.channel-chat-layout.messages-area"] {
+  border: var(--cvar-border-width) solid var(--cvar-border-color-calc);
+  transition: border-color var(--cvar-transition-duration);
+}
+
+[data-flx="channel.channel-chat-layout.textarea-area"] {
+  border: var(--cvar-border-width) solid var(--cvar-border-color-calc);
+  transition: border-color var(--cvar-transition-duration);
+  background: rgba(from var(--background-textarea) r g b / .5);
+}
+
+[data-flx="channel.lexical-channel-textarea-content.textarea-outer"] {
+  margin: 0px;
+  border: none;
+  --composer-box-radius: 0px;
+  background: transparent;
+}
+
+[data-flx="channel.lexical-channel-textarea-content.textarea-outer"]::after {
+  border: none;
+  box-shadow: none;
+}
+
+[data-flx="channel.channel-chat-layout.messages-area"]:hover,
+[data-flx="channel.channel-chat-layout.textarea-area"]:focus-within,
+[data-flx="channel.channel-chat-layout.textarea-area"]:hover,
+[data-flx="channel.member-list-container.member-list-container"]:hover,
+[data-flx="channel.channel-view.channel-view-scaffold.div"]:hover {
+  border-color: var(--cvar-border-hover-color-calc);
+}
+
+[data-flx="channel.channel-view.channel-view-scaffold.div"]:hover:has([data-flx="voice.compact-voice-call-view.compact-voice-call-placeholder-view.resize-handle.resize-key-down"]:hover),
+[data-flx="channel.channel-view.channel-view-scaffold.div"]:hover:has([data-flx="voice.compact-voice-call-view.compact-voice-call-placeholder-view.resize-handle.resize-key-down"]:active) 
+[data-flx="channel.channel-view.channel-view-scaffold.div"]:hover:has([data-flx="voice.compact-voice-call-view.compact-voice-call-view-inner.resize-handle.resize-key-down"]:hover),
+[data-flx="channel.channel-view.channel-view-scaffold.div"]:hover:has([data-flx="voice.compact-voice-call-view.compact-voice-call-view-inner.resize-handle.resize-key-down"]:active) {
+  border-color: var(--cvar-border-color-calc);
+}
+[data-flx="channel.message-character-counter.container"] {
+  border-radius: 0px;
   background: none;
 }
 
-/* #endregion main chat frame */
+  /* #region status-rail */
+
+  [data-flx="channel.lexical-channel-textarea-content.flx-channel-textarea-status-rail"] {
+    bottom: calc(100% + var(--cvar-border-width) * 2 + var(--cvar-section-gap));
+  }
+  [data-flx="channel.messages.bottom-fade"] {
+    background: linear-gradient(to bottom, transparent 50%, rgba(from var(--cvar-border-color-calc) r g b / .3) calc(4rem + var(--composer-status-safe-gap)), rgba(from var(--cvar-border-color-calc) r g b / .3) 100%);
+    width: 100%;
+  }
+
+  /* #endregion status-rail */
+
+  /* #region jump-to-present */
+
+  [data-flx="channel.messages.jump-to-present-bar"] {
+    border-radius: 0px;
+    border: var(--cvar-border-width) solid var(--cvar-border-color-calc);
+    transition: border-color var(--cvar-transition-duration);
+    padding: .5rem;
+    gap: .5rem;
+  }
+
+  [data-flx="channel.messages.jump-to-present-bar"]:hover {
+    border-color: var(--cvar-border-hover-color) !important;
+  }
+
+  [data-flx="channel.messages.jump-to-present-bar.new-messages-bar-action"] {
+    border-radius: 0px !important;
+    border: var(--cvar-border-width) solid rgba(from currentcolor r g b / .5);
+  }
+
+  /* #endregion jump-to-present */
+
+  /* #region new-messages-bar */
+
+  [data-flx="channel.new-messages-bar.new-messages-bar"] {
+    background: var(--background-secondary-lighter);
+    border: var(--cvar-border-width) solid var(--accent-primary);
+    border-radius: 0px;
+    transition: border-color var(--cvar-transition-duration);
+  }
+
+  [data-flx="channel.new-messages-bar.new-messages-bar"]:hover {
+    border-color: currentColor;
+    text-decoration: underline;
+  }
+
+  /* #endregion new-messages-bar */
+
+  /* #region unread-indicator */
+  [data-flx="channel.divider.unread-line"],
+  [data-flx="channel.divider.unread-line--2"],
+  [data-flx="channel.unread-divider-slot.div--2"] {
+    opacity: 1;
+  }
+  [data-flx="channel.divider.unread-badge"],
+  [data-flx="channel.unread-divider-slot.span"] {
+    border-radius: 0px;
+    padding-left: 1rem;
+    clip-path: polygon(0 50%, .5rem 0, 100% 0, 100% 100%, .5rem 100%);
+  }
+
+  [data-flx="channel.divider.date-with-unread-text"] {
+    background: none;
+    position: unset;
+    transform: unset;
+  }
+  /* #endregion unread-indicator */
+
+  /* #region reply */
+  [data-flx="channel.reply-preview.replied-message--3"]::before {
+    border-radius: 0px;
+  }
+
+  /* #endregion reply */
+
+  /* #region reactions */
+  [data-flx="channel.message-reactions.add-reaction-button"],
+  [data-flx="channel.message-reactions.message-reaction-item.reaction-button.click"],
+  [data-flx="channel.message-reactions.message-reaction-item.div--3"] {
+    border-radius: 0px;
+  }
+
+  [data-flx="channel.message-reactions.message-reaction-item.reaction-button.click"],
+  [data-flx="channel.message-reactions.message-reaction-item.div--3"] {
+    background: rgba(from var(--background-secondary) r g b / .25);
+  }
+
+  /* #endregion reactions */
+
+  /* #region channel-divider */
+  [data-flx="channel.divider.text"] {
+    background: transparent;
+  }
+
+  /* #endregion channel-divider */
+
+/* #endregion main-chat-frame */
+
+/* #region forums */
+[data-flx="threads.thread-split-view.split"] {
+  column-gap: var(--cvar-section-gap);
+}
+[data-flx="threads.thread-side-panel.panel"],
+[data-flx="forum.forum-channel-view.view"] {
+  border-inline-start: 0px;
+  row-gap: var(--cvar-section-gap);
+}
+[data-flx="threads.thread-side-panel.panel-header.header"],
+[data-flx="forum.forum-channel-view.scroller"],
+[data-flx="forum.forum-channel-view.view"] [data-flx="app.native-drag-region.native-drag-region-inner.native-drag-region"] {
+  border: var(--cvar-border-width) solid var(--cvar-border-color-calc);
+  transition: border-color var(--cvar-transition-duration) ease-in-out;
+}
+[data-flx="threads.thread-side-panel.resize-handle"] {
+  width: max(3px, calc(var(--cvar-border-width) * 2 + var(--cvar-section-gap)));
+  border-right: var(--cvar-border-width) solid transparent;
+  border-left: var(--cvar-border-width) solid transparent;
+  transition: border-color var(--cvar-transition-duration) ease-in-out;
+}
+[data-flx="threads.thread-side-panel.resize-handle"]:active,
+[data-flx="threads.thread-side-panel.resize-handle"]:hover,
+[data-flx="threads.thread-side-panel.panel-header.header"]:hover,
+[data-flx="forum.forum-channel-view.scroller"]:hover,
+[data-flx="forum.forum-channel-view.view"] [data-flx="app.native-drag-region.native-drag-region-inner.native-drag-region"]:hover {
+  border-color: var(--cvar-border-hover-color-calc);
+}
+/* #endregion forums */
+
+/* #region misc */
+[data-flx="channel.barriers.barrier-components.barrier-base.div"] {
+  border-radius: 0px;
+  border: none;
+  box-shadow: none;
+  margin: 0px;
+  background: none;
+}
+
+  /* #region custom-background-jank */
+  body::before {
+      content: '';
+      background: var(--cvar-custom-background);
+      background-size: cover;
+      background-position: 50% 100%;
+      height: 100dvh;
+      width: 100dvw;
+      position: fixed;
+      top: 0px;
+      left: 0px;
+      filter: var(--cvar-custom-background-filter);
+      background-position: 100dvw;
+      z-index: 0;
+    }
+
+    [data-flx="channel.channel-chat-layout.container"] {
+      background: if(
+        style(not (--cvar-custom-background: none)): transparent;
+        else: var(--composer-surface-color);
+      );
+      
+    }
+    [data-flx="channel.channel-view.dm-channel-view.voice-active-header-wrapper"],
+    [data-flx="voice.compact-voice-call-view.compact-voice-call-placeholder-view.container"],
+    [data-flx="voice.compact-voice-call-view.compact-voice-call-placeholder-view.content-area"],
+    [data-flx="voice.compact-voice-call-view.compact-voice-call-placeholder-view.audio-avatar-layout"],
+    [data-flx="voice.compact-voice-call-view.compact-voice-call-placeholder-view.audio-avatar-layout-inner"],
+    [data-flx="channel.channel-view.guild-channel-view.voice-channel-join-empty-state.voice-join-empty-state"],
+    [data-flx="voice.compact-voice-call-view.compact-voice-call-view-inner.content-area"],
+    [data-flx="voice.compact-voice-call-view.avatar-fallback-node.audio-avatar-layout"],
+    [data-flx="voice.compact-voice-call-view.compact-voice-call-view-inner.section.voice-root-pointer-activity"],
+    [data-flx="channel.channel-view.channel-compact-call-surface.compact-call-wrapper"],
+    [data-flx="channel.channel-view.guild-channel-view.voice-active-header-wrapper"],
+    [data-flx="channel.channel-view.channel-view-scaffold.content-grid"] {
+      background: if(
+        style(not (--cvar-custom-background: none)): transparent;
+        else: var(--voice-call-canvas);
+      ) !important;
+    }
+    [data-flx="threads.thread-side-panel.panel"],
+    [data-flx="channel.member-list-container.member-list-container"],
+    [data-flx="channel.member-list-container.member-list-scroller"],
+    [data-flx="channel.channel-view.channel-view-scaffold.channel-grid"],
+    [data-flx="app.native-drag-region.native-drag-region-inner.native-drag-region"]:not(:has([data-flx="app.guild-header.guild-name"])) 
+    {
+      background: if(
+        style(not (--cvar-custom-background: none)): transparent;
+        else: var(--background-secondary-lighter);
+      );
+    }
+    [data-flx="channel.channel-header.header-wrapper"] {
+      background: if(
+        style(not (--cvar-custom-background: none)): transparent;
+        else: var(--channel-header-background);
+      );
+    }
+    [data-flx="app.favorites-layout.guild-main-content--4"],
+    [data-flx="app.favorites-channel-list-content.channel-list-scroller--2"],
+    [data-flx="app.favorites-guild-header.div"],
+    [data-flx="app.favorites-layout.guild-layout-container--4"],
+    [data-flx="channel.direct-message.dm-list.dm-channel-list"],
+    [data-flx="channel.direct-message.dm-list.desktop-scroller"],
+    [data-flx="channel.direct-message.dm-list.dm-list-header.show.button"],
+    [data-flx="channel.direct-message.dm-list.dm-list-container"],
+    [data-flx="channel.direct-message.dm-layout.dm-list-column--2"],
+    [data-flx="app.native-titlebar.titlebar"],
+    [data-flx="app.guilds-layout.user-area-wrapper"],
+    [data-flx="app.guild-sidebar.guild-navbar"],
+    [data-flx="app.guilds-layout.render-guild-navigation-list-item.listitem"]:has(>[data-flx="app.sidebar-nav.fluxer-button.fluxer-button.select"]),
+    [data-flx="app.guilds-layout.render-guild-navigation-list-item.listitem"]:has(>[data-flx="app.sidebar-nav.favorites-button.fluxer-button.select"]),
+    [data-flx="app.guilds-layout.guild-list.guild-list-scroll-container"],
+    [data-flx="app.guilds-layout.guild-list.guild-list-scroller-wrapper"],
+    [data-flx="app.guild-layout.guild-layout-container--7"],
+    [data-flx="app.guild-layout.guild-main-content--8"],
+    [data-flx="app.guilds-layout.guilds-layout"],
+    [data-flx="app.guilds-layout.content-container"],
+    [data-flx="app.guilds-layout.main-content"],
+    [data-flx="channel.direct-message.dm-layout.dm-layout-container"],
+    [data-flx="channel.direct-message.dm-layout.content-inner--2"] {
+      background: if(
+        style(not (--cvar-custom-background: none)): transparent;
+        else: var(--background-secondary);
+      );
+    }
+    [data-flx="channel.channel-layout.channel-layout-container"],
+    [data-flx="channel.direct-message.dm-layout.content-column--2"] {
+      background: if(
+        style(not (--cvar-custom-background: none)): transparent;
+        else: var(--background-tertiary);
+      );
+    }
+    [data-flx="app.outline-frame.frame"] {
+      background: if(
+        style(not (--cvar-custom-background: none)): transparent;
+        else: var(--outline-frame-background);
+      );
+    }
+    [data-flx="forum.forum-channel-view.view"],
+    [data-flx="app.app.app-wrapper.app-container"] {
+      background: if(
+        style(not (--cvar-custom-background: none)): transparent;
+        else: var(--background-primary);
+      ) !important;
+    }
+    [data-flx="app.user-area.user-area-inner.section"] {
+      background: if(
+        style(not (--cvar-custom-background: none)): transparent;
+        else: var(--panel-control-bg);
+      );
+    }
+    [data-flx="channel.member-list-group-header"],
+    [data-flx="channel.channel-members.lazy-member-list.virtual-row.member--2"],
+    [class^="ChannelMembers.module__virtualListAnimating_"],
+    [class^="ChannelMembers.module__virtualListContent_"] {
+      background: none !important;
+    }
+    
+    
+  /* #endregion custom-background-jank */
+
+/* #endregion misc */
 
 /* #region epigraph */
 
@@ -821,17 +1270,6 @@ flx-app-guild-folder-item-toggle [data-flx="app.sidebar-nav.guild-folder-item.re
 
 /* #endregion */
 
-/* #region personal preference */
-
-:root {
-  --font-sans-primary: "FiraMono Nerd Font";
-  --font-size: 1rem;
-  --font-size-xs: 0.5rem;
-  --font-mono: "JetBrains Mono";
+body {
+  height: 100dvh;
 }
-
-[style*="skeleton"] {
-  border-radius: 0px;
-}
-
-/* #endregion personal preference  */
