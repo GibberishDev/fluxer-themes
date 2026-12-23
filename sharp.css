@@ -259,7 +259,15 @@ html:not(.window-focused) body::after {
   border-left: none;
   height: 100%;
 }
-
+[data-flx="app.native-downloads.trigger.button"] {
+  border-radius: 0px;
+  border: var(--cvar-border-width) solid var(--cvar-border-color-calc);
+  box-sizing: content-box;
+  margin-left: var(--cvar-section-gap);
+  color: var(--cvar-border-color-calc);
+  transition: color  var(--cvar-transition-duration), border-color var(--cvar-transition-duration);
+  width: calc(var(--native-titlebar-unit) * 48);
+}
 [data-flx="app.native-titlebar.control-button.minimize"],
 [data-flx="app.native-titlebar.control-button.toggle-maximize"],
 [data-flx="app.native-titlebar.control-button.close"] {
@@ -267,17 +275,19 @@ html:not(.window-focused) body::after {
   box-sizing: content-box;
   margin-left: var(--cvar-section-gap);
   color: var(--cvar-border-color-calc);
-  transition-duration: var(--cvar-transition-duration);
+  transition: color  var(--cvar-transition-duration), border-color var(--cvar-transition-duration);
   translate: 0 calc(-1 * var(--cvar-border-width));
 }
 
+[data-flx="app.native-downloads.trigger.button"]:hover,
 [data-flx="app.native-titlebar.control-button.minimize"]:hover,
 [data-flx="app.native-titlebar.control-button.toggle-maximize"]:hover {
   color: var(--cvar-border-hover-color-calc);
-  background: if(style(--cvar-border-color-mode: 1): none;
-      else: var(--background-modifier-hover);
-    );
   border-color: var(--cvar-border-hover-color-calc);
+  background: if(
+    style(--cvar-section-background-titlebar: > 0):var(--background-secondary);
+    else:unset
+  );
 }
 
 [data-flx="app.native-titlebar.control-button.close"]:hover {
@@ -893,7 +903,7 @@ flx-app-guild-folder-item-toggle [data-flx="app.sidebar-nav.guild-folder-item.re
   height: calc(var(--cvar-border-width) * 2 + var(--cvar-section-gap) + .5rem);
   padding-top: .25rem;
   padding-bottom: .25rem;
-  top: calc(0px + var(--native-titlebar-height) + var(--cvar-border-width) * 4 + var(--cvar-section-gap) + var(--compact-call-height) + var(--layout-header-height) - .25rem - 1px); /*no idea where that 1px comes from. prob some bs outline barely visible*/
+  top: calc(0px + var(--native-titlebar-height) + var(--cvar-border-width) * 3 + var(--cvar-section-gap) + var(--compact-call-height) + var(--layout-header-height) - .25rem);
   left: calc(var(--layout-sidebar-width) + var(--layout-guild-list-width) + var(--cvar-section-gap) * 2);
   width: calc(100dvw - calc(var(--layout-sidebar-width) + var(--layout-guild-list-width) + var(--cvar-section-gap) * 2));
   position: fixed;
@@ -922,14 +932,19 @@ flx-app-guild-folder-item-toggle [data-flx="app.sidebar-nav.guild-folder-item.re
 [data-flx="channel.channel-view.channel-view-scaffold.channel-grid"] {
   row-gap: var(--cvar-section-gap);
 }
-
+[data-flx="channel.channel-view.channel-view-scaffold.channel-grid"]:not([class*="Expanded"]) {
+  grid-template-rows: minmax(calc(3.5rem + var(--cvar-border-width) * 2), auto) minmax(0, 1fr);
+}
 [data-flx="channel.channel-view.channel-view-scaffold.div"] {
-  border: var(--cvar-border-width) solid var(--cvar-border-color-calc);
   box-sizing: content-box;
   overflow: hidden;
   transition: border-color var(--cvar-transition-duration);
 }
-
+[data-flx="channel.channel-view.channel-view-scaffold.div"] {
+  border: var(--cvar-border-width) solid var(--cvar-border-color-calc);
+}
+[data-flx="channel.channel-header.message-search-focus-wrapper"][class*="_messageSearchFocused_"]>:first-child,
+[data-flx="channel.channel-header.message-search-focus-wrapper"][class*="_messageSearchExpanded_"]>:first-child,
 [data-flx="channel.message-search-bar.message-search-bar.input-container"] {
   border-radius: 0px;
 }
@@ -942,7 +957,6 @@ flx-app-guild-folder-item-toggle [data-flx="app.sidebar-nav.guild-folder-item.re
   border: var(--cvar-border-width) solid var(--cvar-border-color-calc);
   box-sizing: content-box;
   transition: border-color var(--cvar-transition-duration);
-  margin-left: var(--cvar-section-gap);
 }
 
 [data-flx="channel.channel-chat-layout.container"] {
@@ -990,7 +1004,21 @@ flx-app-guild-folder-item-toggle [data-flx="app.sidebar-nav.guild-folder-item.re
   border-radius: 0px;
   background: none;
 }
-
+[data-flx="channel.channel-view.channel-compact-call-surface.compact-call-wrapper"] {
+  border:none;
+}
+[data-flx="channel.channel-view.channel-view-scaffold.channel-grid"][class*="ChannelIndexPage.module__channelGridVoiceCallExpanded_"] {
+  row-gap: 0px !important;
+}
+[data-flx="channel.channel-view.channel-view-scaffold.content-grid"]:has(> :nth-child(2)) {
+  column-gap: var(--cvar-section-gap);
+}
+[data-flx="channel.channel-search-results.container"] {
+  border: var(--cvar-border-width) solid var(--cvar-border-color-calc);
+}
+[data-flx="channel.channel-search-results.container"]:hover {
+  border-color: var(--cvar-border-hover-color-calc);
+}
   /* #region status-rail */
 
   [data-flx="channel.lexical-channel-textarea-content.flx-channel-textarea-status-rail"] {
@@ -1088,6 +1116,8 @@ flx-app-guild-folder-item-toggle [data-flx="app.sidebar-nav.guild-folder-item.re
 
   /* #endregion channel-divider */
 
+  /* #region reply */
+
 /* #endregion main-chat-frame */
 
 /* #region forums */
@@ -1169,6 +1199,7 @@ flx-app-guild-folder-item-toggle [data-flx="app.sidebar-nav.guild-folder-item.re
         else: var(--voice-call-canvas);
       ) !important;
     }
+    [data-flx="app.discovery-layout.guild-layout-content"],
     [data-flx="threads.thread-side-panel.panel"],
     [data-flx="channel.member-list-container.member-list-container"],
     [data-flx="channel.member-list-container.member-list-scroller"],
@@ -1186,6 +1217,9 @@ flx-app-guild-folder-item-toggle [data-flx="app.sidebar-nav.guild-folder-item.re
         else: var(--channel-header-background);
       );
     }
+    [data-flx="app.channel-list-content.channel-list-scroller"],
+    [data-flx="app.discovery-layout.guild-layout-container"],
+    [data-flx="channel.channel-search-results.container"],
     [data-flx="app.favorites-layout.guild-main-content--4"],
     [data-flx="app.favorites-channel-list-content.channel-list-scroller--2"],
     [data-flx="app.favorites-guild-header.div"],
@@ -1247,9 +1281,87 @@ flx-app-guild-folder-item-toggle [data-flx="app.sidebar-nav.guild-folder-item.re
       background: none !important;
     }
     
-    
   /* #endregion custom-background-jank */
 
+  /* #region background-visibility-toggles */
+
+  [data-flx="app.native-titlebar.left"],
+  [data-flx="app.native-titlebar.spacer"],
+  [data-flx="app.native-downloads.trigger.button"],
+  [data-flx="app.native-titlebar.control-button.minimize"],
+  [data-flx="app.native-titlebar.control-button.toggle-maximize"],
+  [data-flx="app.native-titlebar.control-button.close"] {
+    background: if(
+      style(--cvar-section-background-titlebar:1):var(--background-secondary);
+      else:unset
+    );
+  }
+  
+  [data-flx="app.guilds-layout.render-guild-navigation-list-item.listitem"]:has(>[data-flx="app.sidebar-nav.fluxer-button.fluxer-button.select"]),
+  [data-flx="app.guilds-layout.render-guild-navigation-list-item.listitem"]:has(>[data-flx="app.sidebar-nav.favorites-button.fluxer-button.select"]),
+  [data-flx="app.guilds-layout.guild-list.guild-list-scroller-wrapper"] {
+    background: if(
+      style(--cvar-section-background-guild-list:1):var(--background-secondary);
+      else:unset
+    );
+  }
+  [data-flx="channel.member-list-container.member-list-container"] {
+    background: if(
+      style(--cvar-section-background-members-list:1):var(--background-secondary-lighter);
+      else:unset
+    );
+  }
+  [data-flx="app.user-area.user-area-inner.section"] {
+    background: if(
+      style(--cvar-section-background-user-area:1):var(--panel-control-bg);
+      else:unset
+    );
+  }
+  [data-flx="channel.channel-search-results.container"] {
+    background: if(
+      style(--cvar-section-background-search-results:1):var(--background-secondary);
+      else:unset
+    );
+  }
+  [data-flx="channel.channel-header.header-wrapper"] {
+    background: if(
+      style(--cvar-section-background-server-navbar:1): var(--channel-header-background);
+      else:unset
+    );
+    
+  }
+  [data-flx="channel.direct-message.dm-list.dm-list-container"],
+  [data-flx="app.guild-sidebar.guild-navbar"] {
+    background: if(
+      style(--cvar-section-background-channels-list:1): var(--background-secondary);
+      else:unset
+    );
+  }
+  [data-flx="forum.forum-channel-view.scroller"] {
+    background: if(
+      style(--cvar-section-background-forums:1): var(--background-primary);
+      else:unset
+    );
+  }
+  [data-flx="channel.channel-chat-layout.messages-area"] {
+    background: if(
+      style(--cvar-section-background-channel-messages:1): var(--composer-surface-color);
+      else:unset
+    );
+  }
+  [data-flx="channel.channel-chat-layout.textarea-area"] {
+    background: if(
+      style(--cvar-section-background-message-input:1): var(--background-textarea);
+      else:rgba(from var(--background-textarea) r g b / .5)
+    );
+  }
+  [data-flx="channel.channel-view.guild-channel-view.voice-active-header-wrapper"] {
+    background: if(
+      style(--cvar-section-background-voice-call:1): var(--voice-call-canvas);
+      else:unset
+    ) !important;
+  }
+  /* #endregion background-visibility-toggles */
 /* #endregion misc */
 
 /* #region epigraph */
@@ -1270,6 +1382,7 @@ flx-app-guild-folder-item-toggle [data-flx="app.sidebar-nav.guild-folder-item.re
 
 /* #endregion */
 
+/* termporary. for some reason fluxer has body 6k pixels tall*/
 body {
   height: 100dvh;
 }
