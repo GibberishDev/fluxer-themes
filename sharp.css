@@ -2179,8 +2179,8 @@ html.window-focused [data-flx="channel.embeds.media.embed-audio.container"]:hove
   display: none;
 }
 
-[data-flx="desktop-tabs.location-split-layout"]:has([data-flx="desktop-tabs.location-split-layout.right"]) [data-flx="desktop-tabs.location-split-layout.left"]:not([class*="LocationSplitLayout.module__focused_"]) [data-flx="channel.channel-layout.channel-layout-container"],
-[data-flx="desktop-tabs.location-split-layout.right"]:not([class*="LocationSplitLayout.module__focused_"]) > *{
+[data-flx="desktop-tabs.location-split-layout"]:not([class*="LocationSplitLayout.module__narrow_"]):has([data-flx="desktop-tabs.location-split-layout.right"]) [data-flx="desktop-tabs.location-split-layout.left"]:not([class*="LocationSplitLayout.module__focused_"]) [data-flx="channel.channel-layout.channel-layout-container"],
+[data-flx="desktop-tabs.location-split-layout"]:not([class*="LocationSplitLayout.module__narrow_"]) [data-flx="desktop-tabs.location-split-layout.right"]:not([class*="LocationSplitLayout.module__focused_"]) > *{
   filter: brightness(.5);
 }
 
@@ -2198,9 +2198,8 @@ html.window-focused [data-flx="channel.embeds.media.embed-audio.container"]:hove
   border-radius: 0px;
   z-index: var(--z-index-titlebar);
 }
-[data-flx="app.guilds-layout.user-area-wrapper"][class*="GuildsLayout.module__userAreaWrapperHidden_"] {
-  visibility: unset;
-  z-index: 0;
+[data-flx="app.guilds-layout.guilds-layout"]:has([data-flx="app.guilds-layout.user-area-wrapper"][class*="GuildsLayout.module__userAreaWrapperHidden_"]) {
+  --layout-user-area-overlay-height: 0px !important;
 }
 /* #endregion split-layout */
 
