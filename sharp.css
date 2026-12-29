@@ -32,6 +32,8 @@ Attribution: inspired by system24 betterdiscor/vencord theme
 	--disable-render-on-lost-focus: 0; /* default: 0 */
 	/* Custom animation duration. in most cases controls border color transition speed*/
 	--cvar-transition-duration: 150ms; /* default: 150ms */
+  /* If 1 then various popups will have semi-transparent appearance */
+  --cvar-glass-cards: 1; /* default: 1 */
 
 
 	/* ========================== [ BORDER SETTINGS ] ========================== */
@@ -90,6 +92,14 @@ If you don't know css this region is and everything after is probably not what y
 @property --cvar-border-width { syntax: "<length>"; inherits: true; initial-value: 2px; }
 /* [user defined] */
 @property --cvar-section-gap { syntax: "<length>"; inherits: true; initial-value: 2px; }
+/* [user defined] */
+@property --cvar-border-color-mode { syntax: "<integer>"; inherits: true; initial-value: 1; }
+/* [user defined] */
+@property --cvar-border-color { syntax: "<color>"; inherits: true; initial-value: var(--background-header-primary-hover); }
+/* [user defined] */
+@property --cvar-border-hover-color { syntax: "<color>"; inherits: true; initial-value: var(--accent-primary); }
+/* [user defined] */
+@property --cvar-glass-cards { syntax: "<integer>"; inherits: true; initial-value: 1; }
 
 /* [automatic] */
 @property --offset-pinned-buttons-guilds { syntax: "<number>"; inherits: true; initial-value: 0; }
@@ -103,6 +113,9 @@ If you don't know css this region is and everything after is probably not what y
 @property --cvar-border-color-calc { syntax: "<color>"; inherits: true; initial-value: var(--background-header-primary-hover); }
 /* [automatic] */
 @property --cvar-border-hover-color-calc { syntax: "<color>"; inherits: true; initial-value: var(--accent-primary); }
+
+/* intermediary/animation */
+@property --cvar-list-item-background-fill { syntax: '<percentage>'; inherits: true; initial-value: 0%; }
 
 /* Determine if Favorites button present in DOM */
 [data-flx="app.guilds-layout.guild-list.guild-list-scroller-wrapper"]:not(:has([data-flx="app.sidebar-nav.favorites-button.fluxer-button.select"])) {
@@ -289,6 +302,116 @@ If you don't know css this region is and everything after is probably not what y
   height: calc(100% - var(--cvar-border-width) * 2);
   translate: 0 calc(var(--cvar-border-width) * 2);
 }
+
+/* #region ui-elements */
+[class*="FormInput.module__input_"],
+[class*="Button.module__button_"] {
+  border-radius: 0px;
+  border-width: 2px;
+}
+[class*="Button.module__spinnerItem_"] {
+  border-radius: 0px;
+}
+
+[data-flx="ui.form.color-picker-field.input-wrapper"] {
+  border-radius: 0px;
+  border: none;
+}
+[data-flx="ui.form.color-picker-field.input.text"] {
+  border: 2px solid var(--cvar-border-color);
+  border-right: none;
+}
+[data-flx="ui.form.color-picker-field.divider"] {
+  display: none;
+}
+[data-flx="ui.form.color-picker-field.swatch"] {
+  aspect-ratio: 1;
+  width: unset;
+}
+[data-flx="ui.form.combobox.input-group"] {
+  border-width: 2px;
+  border-radius: 0px;
+}
+[data-flx="ui.form.input.input-content.password-toggle.button"],
+[data-flx="ui.form.combobox.trigger-button"] {
+  border-radius: 0px;
+}
+
+[data-flx="ui.form.combobox.input-group"][data-popup-open],
+[data-flx="ui.form.combobox.input-group"]:hover,
+[data-flx="ui.form.combobox.input-group"]:focus-within {
+  border-color: var(--cvar-border-hover-color);
+}
+
+[data-flx="ui.form.combobox.popup"] {
+  border: 2px solid var(--cvar-border-color);
+  border-radius: 2px;
+  padding: 0px;
+  background: if(
+    style(--cvar-glass-cards:1):transparent;
+    else: var(--background-primary);
+  );
+  backdrop-filter: if(
+    style(--cvar-glass-cards:1):blur(8px) brightness(60%);
+    else: none;
+  );
+}
+[data-flx="ui.form.combobox.list"] {
+  gap: 2px;
+  padding: 2px;
+}
+[data-flx="ui.form.combobox.item"] {
+  border-radius: 0px;
+  --cvar-list-item-background-fill: 0%;
+  background: linear-gradient(90deg, rgba(from var(--cvar-border-hover-color) r g b / .25), rgba(from var(--cvar-border-hover-color) r g b / .25) var(--cvar-list-item-background-fill), transparent calc(var(--cvar-list-item-background-fill) * 2)) !important;
+  background-repeat: no-repeat;
+  border: none;
+  transition: --cvar-list-item-background-fill calc(var(--cvar-transition-duration) * 1.5) !important;
+}
+[data-flx="ui.form.combobox.item"][aria-selected="true"],
+[data-flx="ui.form.combobox.item"]:hover {
+  --cvar-list-item-background-fill: 100%;
+}
+[data-flx="ui.form.switch.switch-thumb"],
+[data-flx="ui.form.switch.switch-root"] {
+  border-radius: 0px;
+}
+
+[data-flx="ui.form.switch.switch-thumb"] {
+  transition: translate var(--cvar-transition-duration);
+}
+[data-flx="ui.form.switch.switch-root"]:not([data-disabled])[data-state="checked"]:hover > span[data-flx="ui.form.switch.switch-thumb"] {
+  translate: -10%;
+}
+[data-flx="ui.form.switch.switch-root"]:not([data-disabled])[data-state="unchecked"]:hover > span[data-flx="ui.form.switch.switch-thumb"] {
+  translate: 10%;
+}
+
+[class*="Checkbox.module__checkbox_"] {
+  border-radius: 0px;
+  border-width: 2px;
+}
+
+[data-flx="ui.base-avatar.status-container"]:has(>[class*=".module__typingBubble_"]),
+[class*=".module__typingDot_"] {
+  border-radius: 0px;
+}
+[data-flx="ui.base-avatar.status-container"] {
+  border-radius: 0px;
+}
+
+[data-flx="ui.base-avatar.status-container"]:has([mask="url(#flx-mask-presence-online)"]) [data-flx="ui.base-avatar.status-indicator-svg.rect"],
+[data-flx="ui.base-avatar.status-container"]:has([mask="url(#flx-mask-presence-offline)"]) [data-flx="ui.base-avatar.status-indicator-svg.rect"],
+[data-flx="ui.base-avatar.status-container"]:has([mask="url(#flx-mask-presence-dnd)"]) [data-flx="ui.base-avatar.status-indicator-svg.rect"],
+[data-flx="ui.base-avatar.status-container"]:has([mask="url(#flx-mask-presence-idle)"]) [data-flx="ui.base-avatar.status-indicator-svg.rect"] {
+  mask: none !important;
+}
+
+[data-flx="ui.base-avatar.status-container"]:has([mask="url(#flx-mask-presence-offline)"]) [data-flx="ui.base-avatar.status-indicator-svg.rect"],
+[data-flx="ui.base-avatar.status-container"]:has([mask="url(#flx-mask-presence-dnd)"]) [data-flx="ui.base-avatar.status-indicator-svg.rect"] {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 0, 20% 20%, 20% 80%, 80% 80%, 80% 20%, 20% 20%);
+}
+/* #endregion ui-elements */
 
 /* #endregion main-layout */
 
@@ -827,9 +950,8 @@ flx-app-guild-folder-item-toggle [data-flx="app.sidebar-nav.guild-folder-item.re
 }
 
 [data-flx="app.generic-channel-item.long-pressable.click"][class*="Selected"] {
-  background-color: if(style(not (--cvar-custom-background: none)): rgba(from var(--background-header-primary-hover) r g b / .15);
-	  else: var(--background-header-primary-hover);
-	);
+  background-color: rgba(from var(--cvar-border-hover-color) r g b / .25);
+  padding-left: 16px;
 }
 
 [data-flx="app.generic-channel-item.long-pressable.click"]:hover {
@@ -1113,6 +1235,16 @@ flx-app-guild-folder-item-toggle [data-flx="app.sidebar-nav.guild-folder-item.re
   border-radius: 0px;
 }
 
+[data-flx="channel.textarea.composer-action-stack"] {
+  border-bottom: 2px solid var(--cvar-border-color-calc);
+}
+[data-flx="channel.channel-chat-layout.messages-area"]:hover [data-flx="channel.textarea.composer-action-stack"],
+[data-flx="channel.channel-chat-layout.textarea-area"]:focus-within [data-flx="channel.textarea.composer-action-stack"],
+[data-flx="channel.channel-chat-layout.textarea-area"]:hover [data-flx="channel.textarea.composer-action-stack"],
+[data-flx="channel.member-list-container.member-list-container"]:hover [data-flx="channel.textarea.composer-action-stack"],
+[data-flx="channel.channel-view.channel-view-scaffold.div"]:hover [data-flx="channel.textarea.composer-action-stack"] {
+  border-color: var(--cvar-border-hover-color-calc);
+}
 /* #endregion reply */
 
 /* #region reactions */
@@ -1299,6 +1431,10 @@ flx-app-guild-folder-item-toggle [data-flx="app.sidebar-nav.guild-folder-item.re
 /* #endregion stage */
 
 /* #region misc */
+[class*="skeleton"],
+[class*="Skeleton"] {
+  border-radius: 0px;
+}
 [data-flx="channel.barriers.barrier-components.barrier-base.div"] {
   border-radius: 0px;
   border: none;
@@ -1310,6 +1446,7 @@ flx-app-guild-folder-item-toggle [data-flx="app.sidebar-nav.guild-folder-item.re
 /* #region custom-background-jank */
 
 /* #region turn-that-bish-transparent */
+[data-flx="channel.textarea.composer-action-stack"],
 [class*="ChannelHeader.module__headerContainer_"],
 [data-flx="channel.channel-search-results.container"],
 [data-flx="desktop-tabs.location-split-layout.right"],
@@ -2190,6 +2327,39 @@ code[class*="Markup.module__inline_"],
 }
 /* #endregion link-preview */
 
+/* #region action-bar */
+[data-flx="channel.message-action-bar.message-action-bar-core.action-bar"] {
+  border-radius: 0px;
+  border: 2px solid var(--cvar-border-color);
+  background: var(--background-secondary);
+  gap: 2px;
+  transition: border-color var(--cvar-transition-duration);
+}
+
+[data-flx="channel.message-action-bar.message-action-bar-core.action-bar"]:hover {
+  border-color: var(--cvar-border-hover-color);
+}
+
+[data-flx="channel.message-action-bar.message-action-bar-core.divider"] {
+  height: calc(100% - 4px);
+  width: 2px;
+  background: var(--cvar-border-color);
+  margin-inline: 0px;
+  transition: background var(--cvar-transition-duration);
+}
+[data-flx="channel.message-action-bar.message-action-bar-core.action-bar"]:hover [data-flx="channel.message-action-bar.message-action-bar-core.divider"] {
+  background: var(--cvar-border-hover-color);
+}
+[data-flx="channel.message-action-bar.button.click"],
+[data-flx="channel.message-action-bar.message-action-bar-button.button.click"] {
+  border-radius: 0px;
+}
+[data-flx="channel.message-action-bar.button.click"]:hover,
+[data-flx="channel.message-action-bar.message-action-bar-button.button.click"]:hover {
+  background: rgba(from var(--cvar-border-hover-color) r g b / .25) !important;
+}
+/* #endregion action-bar */
+
 /* #endregion chat-elements */
 
 /* #region tabs */
@@ -2442,13 +2612,18 @@ code[class*="Markup.module__inline_"],
 /* #endregion split-layout */
 
 /* #region tooltips */
+[class*="SliderTooltip.module__tooltipPointer_"],
+[class*="SliderTooltip.module__tooltip_"],
 [data-flx="ui.tooltip.tooltip.tooltip-container.tooltip"] {
   border-radius: 0px;
+  border-width: 2px;
+  --slider-tooltip-border-width: 2px;
   --tooltip-border-width: 2px;
   --tooltip-border-color: var(--cvar-border-color);
+  --slider-tooltip-border-color: var(--cvar-border-color);
   --tooltip-active-border-color: var(--cvar-border-color);
+  --slider-tooltip-active-border-color: var(--cvar-border-color);
 }
-
 [data-flx="ui.emoji-tooltip-content.emoji-tooltip-content.container--2"] {
   border-radius: 0px;
   border: 2px solid var(--cvar-border-color);
@@ -2777,6 +2952,187 @@ code[class*="Markup.module__inline_"],
   max-width: calc(100dvw - 412px - var(--cvar-section-gap) - var(--cvar-border-width) * 4);
 }
 /* #endregion stage */
+
+/* #region right-click */
+
+
+[data-flx="ui.action-menu.context-menu.sub-menu.popup"],
+[data-flx="ui.action-menu.context-menu.popup"] {
+  border-radius: 0px;
+  border: 2px solid var(--cvar-border-color);
+  backdrop-filter: if(
+    style(--cvar-glass-cards:1):blur(8px) brightness(60%);
+    else: none;
+  );
+  background:if(
+    style(--cvar-glass-cards:1):transparent;
+    else: var(--background-secondary);
+  );
+  padding: 2px;
+  transition: border-color var(--cvar-transition-duration);
+}
+[data-flx="ui.action-menu.context-menu.sub-menu.popup"]:hover,
+[data-flx="ui.action-menu.context-menu.popup"]:hover {
+  border-color: var(--cvar-border-hover-color-calc);
+}
+[data-flx="ui.action-menu.context-menu.separator"] {
+  height: 2px;
+  background: var(--cvar-border-color);
+  margin: 0;
+  margin-top: .25rem;
+  margin-bottom: .25rem;
+}
+[data-flx="ui.action-menu.context-menu.checkbox-item.item"],
+[data-flx="ui.action-menu.context-menu.selectable-menu-item.radio-item"],
+[data-flx="ui.action-menu.menu-item-slider.slider-item"],
+[data-flx="ui.action-menu.context-menu.sub-menu.trigger"],
+[data-flx="ui.action-menu.context-menu.menu-item.item"] {
+  border-radius: 0px;
+  --cvar-list-item-background-fill: 0%;
+  background: linear-gradient(90deg, rgba(from var(--cvar-border-hover-color) r g b / .25), rgba(from var(--cvar-border-hover-color) r g b / .25) var(--cvar-list-item-background-fill), transparent calc(var(--cvar-list-item-background-fill) * 2)) !important;
+  background-repeat: no-repeat;
+  border: none;
+  transition: --cvar-list-item-background-fill calc(var(--cvar-transition-duration) * 1.5);
+}
+[data-flx="ui.action-menu.context-menu.checkbox-item.item"]:hover,
+[data-flx="ui.action-menu.context-menu.selectable-menu-item.radio-item"]:hover,
+[data-flx="ui.action-menu.menu-item-slider.slider-item"]:hover,
+[data-flx="ui.action-menu.context-menu.sub-menu.trigger"][aria-expanded="true"],
+[data-flx="ui.action-menu.context-menu.sub-menu.trigger"]:hover,
+[data-flx="ui.action-menu.context-menu.menu-item.item"]:hover {
+  --cvar-list-item-background-fill: 100%;
+}
+[data-flx="ui.action-menu.message-context-menu.quick-reaction-context-menu-item.aria-menu-item"] {
+  border-radius: 0px;
+  background: transparent;
+  scale: .8;
+  transition: scale var(--cvar-transition-duration);
+}
+[data-flx="ui.action-menu.message-context-menu.quick-reaction-context-menu-item.aria-menu-item"]:hover {
+  scale: 1;
+  background: transparent !important;
+}
+/* #endregion right-click */
+
+/* #region profile-cards */
+[data-flx="ui.base-avatar.hover-overlay"],
+[data-flx="ui.base-avatar.skeleton"],
+[data-flx="user.profile.profile-card.profile-card-banner.mask"] {
+  display: none;
+}
+[data-flx="user.profile.profile-card.profile-card-banner.foreign-object"] {
+  mask: none !important;
+}
+
+[data-flx="user.profile.profile-card.profile-card-banner.banner-wrapper.banner-context-menu"] {
+  clip-path: polygon(-1% -1%, 101% -1%, 101% 101%, calc(var(--profile-popout-avatar-left, .625rem) + var(--profile-popout-avatar-border, .2rem) * 2 + 5rem - .5px) 101%, calc(var(--profile-popout-avatar-left, .625rem) + var(--profile-popout-avatar-border, .2rem) * 2 + 5rem - .5px) calc(var(--profile-popout-avatar-top,3.4375rem) + .5px), var(--profile-popout-avatar-left, .625rem) calc(var(--profile-popout-avatar-top,3.4375rem) + .5px), var(--profile-popout-avatar-left, .625rem) 101%, -1% 101%);
+}
+[data-flx="user.profile.user-profile-loading-skeleton.popout-avatar-slot"],
+[data-flx="user.profile.profile-card.profile-card-banner.banner-wrapper.banner-context-menu"],
+[data-flx="user.profile.profile-card.profile-card-banner.header-section"],
+[data-flx="ui.popover.popouts.popout-item.popout"],
+[data-flx="app.floating.user-area-popout.container"],
+[data-flx="user.profile.profile-card.profile-card-layout.div"],
+[data-flx="user.profile.profile-card.profile-card-layout.profile-card"] {
+  border-radius: 0px;
+}
+
+[data-flx="user.profile.profile-card.profile-card-banner.avatar-button.avatar-click"] {
+  border-radius: 0px;
+  border-color: transparent;
+  background: none;
+}
+
+[data-flx="user.profile.profile-card.profile-card-banner.avatar-button.avatar-click"]:hover {
+  background: none;
+}
+[data-flx="user.profile.profile-card.profile-card-layout.profile-card"] {
+  background: if(
+    style(--cvar-glass-cards:1):transparent;
+    else: var(--background-primary);
+  );
+  backdrop-filter: if(
+    style(--cvar-glass-cards:1):blur(8px) brightness(60%);
+    else: none;
+  );
+}
+[data-flx="user.user-profile-popout.button.open-blocked-dm"],
+[data-flx="app.floating.user-area-popout.edit-profile-button.open-edit-profile"],
+[data-flx="user.user-profile-popout.button.edit-profile"] {
+  border-radius: 0px;
+  border: 2px solid var(--accent-primary) !important;
+  background-color: transparent !important;
+  color: var(--accent-primary) !important;
+}
+[data-flx="user.user-profile-popout.button.open-blocked-dm"]:hover,
+[data-flx="app.floating.user-area-popout.edit-profile-button.open-edit-profile"]:hover,
+[data-flx="user.user-profile-popout.button.edit-profile"]:hover {
+  background-color: rgba(from var(--accent-primary) r g b / .25) !important;
+  border-color: var(--brand-primary-light) !important;
+  color: var(--brand-primary-light) !important;
+}
+
+[data-flx="app.floating.user-area-popout.action-group"] {
+  gap: 2px;
+  border-radius: 0px !important;
+  background: none !important;
+  border: 2px solid var(--cvar-border-color);
+  padding: 2px;
+}
+[class*="UserAreaPopout.module__actionButton_"] {
+  border-radius: 0px;
+  --cvar-list-item-background-fill: 0%;
+  background: linear-gradient(90deg, rgba(from var(--cvar-border-hover-color) r g b / .25), rgba(from var(--cvar-border-hover-color) r g b / .25) var(--cvar-list-item-background-fill), transparent calc(var(--cvar-list-item-background-fill) * 2)) !important;
+  background-repeat: no-repeat;
+  border: none;
+  transition: --cvar-list-item-background-fill calc(var(--cvar-transition-duration) * 1.5) !important;
+  height: 2rem;
+}
+[class*="UserAreaPopout.module__actionButton_"][aria-expanded="true"],
+[class*="UserAreaPopout.module__actionButton_"]:hover {
+  --cvar-list-item-background-fill: 100%;
+}
+[data-flx*="app.floating.user-area-popout.action-divider"] {
+  display: none;
+}
+[class*="ContextMenu.module__submenuPopover_"] {
+  border-radius: 0px;
+  border: 2px solid var(--cvar-border-color);
+  background: if(
+    style(--cvar-glass-cards:1):transparent;
+    else: var(--background-primary);
+  );
+  backdrop-filter: if(
+    style(--cvar-glass-cards:1):blur(8px) brightness(60%);
+    else: none;
+  );
+  padding: 2px;
+}
+[class*="ContextMenu.module__item_"] {
+  border-radius: 0px;
+  --cvar-list-item-background-fill: 0%;
+  background: linear-gradient(90deg, rgba(from var(--cvar-border-hover-color) r g b / .25), rgba(from var(--cvar-border-hover-color) r g b / .25) var(--cvar-list-item-background-fill), transparent calc(var(--cvar-list-item-background-fill) * 2)) !important;
+  background-repeat: no-repeat;
+  border: none;
+  transition: --cvar-list-item-background-fill calc(var(--cvar-transition-duration) * 1.5) !important;
+}
+[class*="ContextMenu.module__item_"][aria-expanded="true"],
+[class*="ContextMenu.module__item_"]:hover {
+  --cvar-list-item-background-fill: 100%;
+}
+[data-flx="app.floating.user-area-account-switch-menu.tabs.switch-menu-footer"] {
+  border-top: 2px solid var(--cvar-border-color) !important;
+  margin-top: 2px !important;
+  padding-top: 2px !important;
+}
+[data-flx="user.user-profile-popout.user-profile-badges"] {
+  background: none;
+}
+[data-flx="guild.role-management.role-badge.role-badge.context-menu"] {
+  border-radius: 0px;
+}
+/* #endregion profile-cards */
+
 
 
 /* #region epigraph */
